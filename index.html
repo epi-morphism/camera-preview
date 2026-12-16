@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#111419">
+<title>Camera preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:max(15px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));background:#111419;color:#f6f7fa;font:14px system-ui;max-width:880px}
+#loading{margin-top:22vh;text-align:center;color:#bdc8d6}
+</style>
+<body><p id="loading">Opening camera preview…</p>
+<script type="module">
+const loading=document.getElementById('loading'), token=location.hash.slice(1);
+if(!/^[a-f0-9]{32}$/.test(token)){
+ loading.textContent='Open the complete invitation link to use this preview.';
+}else{
+ try{
+  const bytes=Uint8Array.from(token.match(/../g),s=>parseInt(s,16));
+  const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
+  async function get(name,signal){
+   const res=await fetch('./'+name,{signal,credentials:'omit'});
+   if(!res.ok)throw Error('Could not load preview data.');
+   const data=new Uint8Array(await res.arrayBuffer());
+   return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode(name)},key,data.subarray(12));
+  }
+  const startup=await get('viewer.bin');
+  const url=URL.createObjectURL(new Blob([startup],{type:'text/javascript'}));
+  try{const {mount}=await import(url);mount(get)}finally{URL.revokeObjectURL(url)}
+ }catch(e){document.body.textContent='Could not open this preview. Check the full link and reload.'}
+}
+</script></body></html>
