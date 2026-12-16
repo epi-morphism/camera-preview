@@ -4,6 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#111419">
+<link rel="icon" href="data:,">
 <title>Camera preview</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:max(15px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));background:#111419;color:#f6f7fa;font:14px system-ui;max-width:880px}
@@ -19,7 +20,8 @@ if(!/^[a-f0-9]{32}$/.test(token)){
   const bytes=Uint8Array.from(token.match(/../g),s=>parseInt(s,16));
   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
   async function get(name,signal){
-   const res=await fetch('./'+name,{signal,credentials:'omit'});
+   const path='./'+name+(name==='viewer.bin'?'?v=2':'');
+   const res=await fetch(path,{signal,credentials:'omit'});
    if(!res.ok)throw Error('Could not load preview data.');
    const data=new Uint8Array(await res.arrayBuffer());
    return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode(name)},key,data.subarray(12));
