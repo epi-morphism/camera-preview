@@ -20,7 +20,7 @@ if(!/^[a-f0-9]{32}$/.test(token)){
   const bytes=Uint8Array.from(token.match(/../g),s=>parseInt(s,16));
   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
   async function get(name,signal){
-   const path='./'+name+(name==='viewer.bin'?'?v=2':'');
+   const path='./'+name+(name==='viewer.bin'?'?v=3':'');
    const res=await fetch(path,{signal,credentials:'omit'});
    if(!res.ok)throw Error('Could not load preview data.');
    const data=new Uint8Array(await res.arrayBuffer());
